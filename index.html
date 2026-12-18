@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Afarstic Algos - Олимпиадное программирование</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Прелоадер */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        #preloader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--bg-tertiary);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Плавные переходы */
+        * {
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        button, .btn, .algo-item, .algo-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-tertiary: #141414;
+            --bg-card: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a3a3a3;
+            --text-muted: #737373;
+            --accent: #ffffff;
+            --accent-hover: #e5e5e5;
+            --success: #22c55e;
+            --diff-easy: #22c55e;
+            --diff-medium: #f59e0b;
+            --diff-hard: #ef4444;
+            --diff-expert: #000000;
+            --border: rgba(255, 255, 255, 0.08);
+            --glow: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--bg-card);
+            border-color: var(--text-secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 68px);
+        }
+
+        .sidebar {
+            width: 320px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: var(--bg-card);
+        }
+
+        .sidebar.hidden {
+            display: none;
+        }
+
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        .main::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .main::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        .main::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 5px;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .section-title:hover {
+            background: var(--bg-card);
+            border-color: var(--text-secondary);
+        }
+
+        .section-arrow {
+            transition: transform 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .section-content {
+            display: none;
+            margin-bottom: 16px;
+        }
+
+        .section-content.show {
+            display: block;
+        }
+
+        .subsection {
+            margin-bottom: 8px;
+        }
+
+        .subsection-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .subsection-header:hover {
+            background: var(--bg-card);
+            border-color: var(--border);
+        }
+
+        .algo-list {
+            margin-left: 24px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .algo-list.show {
+            display: block;
+        }
+
+        .algo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+        }
+
+        .algo-item:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border);
+        }
+
+        .algo-item.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+            font-weight: 600;
+            border-color: var(--accent);
+        }
+
+        .algo-item.completed {
+            opacity: 0.5;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--success);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--text-secondary);
+            box-shadow: 0 8px 24px rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .algo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .algo-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-left: 4px solid;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .algo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(255, 255, 255, 0.08);
+            border-color: var(--text-secondary);
+        }
+
+        .algo-card.completed {
+            opacity: 0.6;
+        }
+
+        .algo-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .algo-id {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.05em;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            border: 1px solid;
+        }
+
+        .algo-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .subsection-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .viewer {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .viewer-toolbar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .viewer-content {
+            background: var(--bg-secondary);
+            padding: 60px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        /* Markdown стили */
+        .markdown-content {
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .markdown-content h1 {
+            font-size: 2.5em;
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.4em;
+            margin-bottom: 0.8em;
+            margin-top: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .markdown-content h2 {
+            font-size: 2em;
+            font-weight: 800;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+            padding-bottom: 0.3em;
+            border-bottom: 1px solid var(--border);
+            letter-spacing: -0.01em;
+        }
+
+        .markdown-content h3 {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+        }
+
+        .markdown-content h4 {
+            font-size: 1.25em;
+            font-weight: 700;
+            margin-top: 0.8em;
+            margin-bottom: 0.4em;
+        }
+
+        .markdown-content p {
+            margin-bottom: 0.8em;
+            line-height: 1.6;
+        }
+
+        .markdown-content code {
+            background: var(--bg-tertiary);
+            padding: 0.3em 0.5em;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .markdown-content pre {
+            background: var(--bg-tertiary);
+            padding: 1.5em;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 1em 0;
+            border: 1px solid var(--border);
+            line-height: 1.5;
+        }
+
+        .markdown-content pre code {
+            background: none;
+            padding: 0;
+            border: none;
+            font-size: 0.95em;
+        }
+
+        .markdown-content ul, .markdown-content ol {
+            margin-bottom: 0.8em;
+            padding-left: 2em;
+        }
+
+        .markdown-content li {
+            margin-bottom: 0.3em;
+        }
+
+        .markdown-content blockquote {
+            border-left: 4px solid var(--text-secondary);
+            padding-left: 1.5em;
+            margin: 1em 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .markdown-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+        }
+
+        .markdown-content th, .markdown-content td {
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        .markdown-content th {
+            background: var(--bg-tertiary);
+            font-weight: 700;
+        }
+
+        .markdown-content a {
+            color: var(--text-primary);
+            text-decoration: underline;
+            transition: opacity 0.2s;
+        }
+
+        .markdown-content a:hover {
+            opacity: 0.7;
+        }
+
+        .markdown-content img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 1em 0;
+        }
+
+        .markdown-content hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1.5em 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 68px;
+                height: calc(100vh - 68px);
+                z-index: 50;
+                box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
+            }
+
+            .main {
+                padding: 24px;
+            }
+
+            .viewer-content {
+                padding: 32px 24px;
+            }
+
+            .algo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Прелоадер -->
+    <div id="preloader">
+        <div class="loader"></div>
+    </div>
+
+    <header class="header">
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <button class="btn" onclick="toggleSidebar()">☰</button>
+            <h1 class="logo">
+                <span class="logo-icon">🚀</span>
+                Afarstic Algos
+            </h1>
+        </div>
+        <div class="controls">
+            <button class="btn" onclick="toggleHideCompleted()">
+                <span id="hide-btn-text">👁️ Скрыть пройденные</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main" id="main"></main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension@5.0.1/dist/index.umd.min.js"></script>
+    <script src="algo-structure.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

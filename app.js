@@ -1,0 +1,407 @@
+﻿// Загрузка структуры из файлов
+let structure = [];
+let progress = {};
+let hideCompleted = false;
+let currentAlgo = null;
+let sidebarOpen = true;
+let difficultyFilter = null; // null = все, или '🟢', '🟡', '🔴', '⚫'
+
+// Загрузка прогресса из localStorage
+function loadProgress() {
+    const saved = localStorage.getItem('algos-progress');
+    if (saved) {
+        progress = JSON.parse(saved);
+    }
+}
+
+// Сохранение прогресса в localStorage
+function saveProgress() {
+    localStorage.setItem('algos-progress', JSON.stringify(progress));
+}
+
+// Переключение прогресса алгоритма
+function toggleProgress(algoId, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+    progress[algoId] = !progress[algoId];
+    saveProgress();
+    renderMain();
+    renderSidebar();
+}
+
+// Загрузка структуры
+async function parseProgress() {
+    try {
+        console.log('🚀 Загружаем структуру из файлов...');
+
+        // Используем структуру из algo-structure.js
+        if (typeof ALGO_STRUCTURE === 'undefined') {
+            console.error('❌ ALGO_STRUCTURE не найден!');
+            return;
+        }
+
+        structure = ALGO_STRUCTURE;
+
+        // Подсчитываем статистику
+        let totalAlgos = 0;
+        let algosByDifficulty = { '🟢': 0, '🟡': 0, '🔴': 0, '⚫': 0 };
+
+        structure.forEach(section => {
+            console.log(`📂 Секция: ${section.id}. ${section.name}`);
+            section.subsections.forEach(subsec => {
+                console.log(`  📁 Подсекция: ${subsec.id} ${subsec.name} (${subsec.algos.length} алгоритмов)`);
+                subsec.algos.forEach(algo => {
+                    totalAlgos++;
+                    algosByDifficulty[algo.difficulty]++;
+                });
+            });
+        });
+
+        console.log('\n✅ Структура загружена!');
+        console.log(`📊 Статистика:`);
+        console.log(`   Всего секций: ${structure.length}`);
+        console.log(`   Всего подсекций: ${structure.reduce((sum, s) => sum + s.subsections.length, 0)}`);
+        console.log(`   Всего алгоритмов: ${totalAlgos}`);
+        console.log(`   🟢 База: ${algosByDifficulty['🟢']}`);
+        console.log(`   🟡 Регион: ${algosByDifficulty['🟡']}`);
+        console.log(`   🔴 Закл: ${algosByDifficulty['🔴']}`);
+        console.log(`   ⚫ Хардкор: ${algosByDifficulty['⚫']}`);
+        console.log('\n');
+
+    } catch (error) {
+        console.error('❌ Ошибка загрузки структуры:', error);
+    }
+}
+
+// Загрузка содержимого алгоритма
+async function loadAlgoContent(algoId) {
+    console.log(`🔍 Загружаем алгоритм ${algoId}`);
+
+    // Ищем алгоритм в структуре и берём встроенное содержимое
+    for (const section of structure) {
+        for (const subsec of section.subsections) {
+            const algo = subsec.algos.find(a => a.id === algoId);
+            if (algo) {
+                console.log(`✅ Найден: ${algo.name}`);
+                // Содержимое уже встроено в структуру!
+                return algo.content || '# Нет содержимого\n\nФайл пустой.';
+            }
+        }
+    }
+
+    return '# Файл не найден\n\nАлгоритм не найден в структуре.';
+}
+
+// Рендеринг сайдбара
+function renderSidebar() {
+    const sidebar = document.getElementById('sidebar');
+
+    let html = '';
+
+    for (const section of structure) {
+        const sectionId = `section-${section.id}`;
+
+        html += `<div class="section">`;
+        html += `<div class="section-title" onclick="toggleSection('${sectionId}')">
+            <span class="section-arrow">▸</span>
+            <span style="flex: 1">${section.id}. ${section.name}</span>
+        </div>`;
+
+        html += `<div class="section-content" id="${sectionId}">`;
+
+        for (const subsection of section.subsections) {
+            const stats = getSubsectionStats(subsection);
+            const subsecId = `subsec-${subsection.id}`;
+
+            html += `<div class="subsection">`;
+            html += `<div class="subsection-header" onclick="toggleSubsection('${subsecId}')">
+                <span>▸</span>
+                <span style="flex: 1">${subsection.name}</span>
+                <span style="font-size: 0.85rem; color: var(--text-secondary)">${stats.completed}/${stats.total}</span>
+            </div>`;
+
+            html += `<div class="algo-list" id="${subsecId}">`;
+
+            for (const algo of subsection.algos) {
+                const completed = progress[algo.id];
+
+                // Фильтр по завершённости
+                if (hideCompleted && completed) continue;
+                // Фильтр по сложности
+                if (difficultyFilter && algo.difficulty !== difficultyFilter) continue;
+
+                const active = currentAlgo === algo.id ? 'active' : '';
+                const completedClass = completed ? 'completed' : '';
+
+                html += `<div class="algo-item ${active} ${completedClass}" onclick="showAlgo('${algo.id}')">
+                    <input type="checkbox" class="checkbox" ${completed ? 'checked' : ''}
+                           onclick="toggleProgress('${algo.id}', event)">
+                    <span>${algo.difficulty}</span>
+                    <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${algo.name}</span>
+                </div>`;
+            }
+
+            html += `</div></div>`;
+        }
+
+        html += `</div></div>`;
+    }
+
+    sidebar.innerHTML = html;
+}
+
+// Переключение секции
+function toggleSection(sectionId) {
+    const element = document.getElementById(sectionId);
+    const arrow = element.previousElementSibling.querySelector('.section-arrow');
+    element.classList.toggle('show');
+    arrow.textContent = element.classList.contains('show') ? '▾' : '▸';
+}
+
+// Получить статистику подраздела
+function getSubsectionStats(subsection) {
+    const total = subsection.algos.length;
+    const completed = subsection.algos.filter(a => progress[a.id]).length;
+    return { total, completed };
+}
+
+// Переключение подраздела
+function toggleSubsection(subsecId) {
+    const element = document.getElementById(subsecId);
+    const arrow = element.previousElementSibling.querySelector('span:first-child');
+    element.classList.toggle('show');
+    arrow.textContent = element.classList.contains('show') ? '▾' : '▸';
+}
+
+// Рендеринг главной страницы
+function renderMain() {
+    const main = document.getElementById('main');
+
+    if (currentAlgo) {
+        renderAlgoViewer();
+        return;
+    }
+
+    // Статистика
+    const allAlgos = structure.flatMap(s => s.subsections.flatMap(ss => ss.algos));
+    const completed = allAlgos.filter(a => progress[a.id]).length;
+
+    const stats = {
+        total: allAlgos.length,
+        completed: completed,
+        easy: allAlgos.filter(a => a.difficulty === '🟢').length,
+        medium: allAlgos.filter(a => a.difficulty === '🟡').length,
+        hard: allAlgos.filter(a => a.difficulty === '🔴').length,
+        expert: allAlgos.filter(a => a.difficulty === '⚫').length
+    };
+
+    let html = `
+        <h1 style="font-size: 3rem; margin-bottom: 16px; font-weight: 900; letter-spacing: -0.02em;">
+            Алгоритмы олимпиадного программирования
+        </h1>
+        <p style="color: var(--text-secondary); margin-bottom: 48px; font-size: 1.1rem;">Коллекция из ${stats.total} алгоритмов от базового до международного уровня</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value">${stats.completed}</div>
+                <div class="stat-label">Пройдено</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">${stats.total}</div>
+                <div class="stat-label">Всего алгоритмов</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap;">
+            <div style="background: ${difficultyFilter === '🟢' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(34, 197, 94, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '🟢' ? '#22c55e' : 'transparent'}; transition: all 0.2s;" onclick="toggleDifficultyFilter('🟢')">
+                🟢 ${stats.easy} База
+            </div>
+            <div style="background: ${difficultyFilter === '🟡' ? 'rgba(234, 179, 8, 0.3)' : 'rgba(234, 179, 8, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '🟡' ? '#eab308' : 'transparent'}; transition: all 0.2s;" onclick="toggleDifficultyFilter('🟡')">
+                🟡 ${stats.medium} Регион
+            </div>
+            <div style="background: ${difficultyFilter === '🔴' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '🔴' ? '#ef4444' : 'transparent'}; transition: all 0.2s;" onclick="toggleDifficultyFilter('🔴')">
+                🔴 ${stats.hard} Закл
+            </div>
+            <div style="background: ${difficultyFilter === '⚫' ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '⚫' ? '#ffffff' : 'transparent'}; transition: all 0.2s; color: ${difficultyFilter === '⚫' ? '#000000' : 'inherit'};" onclick="toggleDifficultyFilter('⚫')">
+                ⚫ ${stats.expert} Хардкор
+            </div>
+        </div>
+
+        <div class="algo-grid">
+    `;
+
+    const filteredAlgos = allAlgos.filter(a => {
+        // Фильтр по завершённости
+        if (hideCompleted && progress[a.id]) return false;
+        // Фильтр по сложности
+        if (difficultyFilter && a.difficulty !== difficultyFilter) return false;
+        return true;
+    });
+
+    for (const algo of filteredAlgos) {
+        const completed = progress[algo.id];
+        const diffColor = {
+            '🟢': 'var(--diff-easy)',
+            '🟡': 'var(--diff-medium)',
+            '🔴': 'var(--diff-hard)',
+            '⚫': 'var(--diff-expert)'
+        }[algo.difficulty];
+
+        const diffBg = {
+            '🟢': 'rgba(34, 197, 94, 0.1)',
+            '🟡': 'rgba(234, 179, 8, 0.1)',
+            '🔴': 'rgba(239, 68, 68, 0.1)',
+            '⚫': 'rgba(255, 255, 255, 0.95)'
+        }[algo.difficulty];
+
+        html += `
+            <div class="algo-card ${completed ? 'completed' : ''}"
+                 style="border-left-color: ${diffColor}; background: ${completed ? diffBg : 'var(--bg-secondary)'}"
+                 onclick="showAlgo('${algo.id}')">
+                <div class="algo-card-header">
+                    <div class="algo-id">${algo.id}</div>
+                    <input type="checkbox" class="checkbox" ${completed ? 'checked' : ''}
+                           onclick="toggleProgress('${algo.id}', event)">
+                </div>
+                <div class="difficulty-badge" style="background: ${diffBg}; color: ${diffColor}; ${algo.difficulty === '⚫' ? 'border: 1px solid #000000;' : ''}">
+                    ${algo.difficulty} ${{'🟢': 'База', '🟡': 'Регион', '🔴': 'Закл', '⚫': 'Хардкор'}[algo.difficulty]}
+                </div>
+                <h3 class="algo-name">${algo.name}</h3>
+                <p class="subsection-name">${algo.subsection}</p>
+            </div>
+        `;
+    }
+
+    html += `</div>`;
+
+    if (filteredAlgos.length === 0) {
+        html += `<p style="text-align: center; padding: 60px; color: var(--text-secondary); font-size: 1.5rem;">
+            Все алгоритмы пройдены! 🏉
+        </p>`;
+    }
+
+    main.innerHTML = html;
+}
+
+// Показать алгоритм
+async function showAlgo(algoId) {
+    currentAlgo = algoId;
+    renderMain();
+    renderSidebar();
+
+    const content = await loadAlgoContent(algoId);
+    renderAlgoViewer(content);
+}
+
+// Рендеринг просмотра алгоритма
+function renderAlgoViewer(content = '') {
+    const main = document.getElementById('main');
+    const completed = progress[currentAlgo];
+
+    let html = `
+        <div class="viewer">
+            <div class="viewer-toolbar">
+                <button class="btn" onclick="backToList()">← Назад к списку</button>
+                <button class="btn ${completed ? 'completed' : ''}" onclick="toggleProgress('${currentAlgo}')">
+                    ${completed ? '✓ Пройдено' : '○ Отметить как пройденное'}
+                </button>
+            </div>
+            <div class="viewer-content">
+                <div class="markdown-content" id="algo-content">
+                    ${content ? marked.parse(content) : 'Загрузка...'}
+                </div>
+            </div>
+        </div>
+    `;
+
+    main.innerHTML = html;
+
+    // Подсветка кода
+    document.querySelectorAll('pre code').forEach((block) => {
+        hljs.highlightElement(block);
+    });
+}
+
+// Вернуться к списку
+function backToList() {
+    currentAlgo = null;
+    renderMain();
+    renderSidebar();
+}
+
+// Переключение сайдбара
+function toggleSidebar() {
+    sidebarOpen = !sidebarOpen;
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('hidden');
+}
+
+// Переключение фильтра по сложности
+function toggleDifficultyFilter(difficulty) {
+    if (difficultyFilter === difficulty) {
+        difficultyFilter = null; // Снять фильтр
+    } else {
+        difficultyFilter = difficulty;
+    }
+    renderMain();
+    renderSidebar();
+}
+// Переключение скрытия пройденных
+function toggleHideCompleted() {
+    hideCompleted = !hideCompleted;
+    document.getElementById('hide-btn-text').textContent =
+        hideCompleted ? '👁️ Показать все' : '👁️ Скрыть пройденные';
+    renderMain();
+    renderSidebar();
+}
+
+// Инициализация
+async function init() {
+    console.log('⚡ Инициализация приложения...');
+
+    loadProgress();
+    await parseProgress();
+
+    console.log('🎨 Рендеринг интерфейса...');
+
+    // Настройка marked для KaTeX
+    marked.use({
+        extensions: [
+            {
+                name: 'math',
+                level: 'inline',
+                start(src) { return src.indexOf('$'); },
+                tokenizer(src) {
+                    const match = src.match(/^\$(.+?)\$/);
+                    if (match) {
+                        return {
+                            type: 'math',
+                            raw: match[0],
+                            text: match[1].trim()
+                        };
+                    }
+                },
+                renderer(token) {
+                    return katex.renderToString(token.text, { throwOnError: false });
+                }
+            }
+        ]
+    });
+
+    renderSidebar();
+    renderMain();
+
+    console.log('✅ Приложение загружено!');
+
+    // Скрываем прелоадер
+    const preloader = document.getElementById('preloader');
+    if (preloader) {
+        setTimeout(() => {
+            preloader.classList.add('hidden');
+        }, 300);
+    }
+}
+
+// Запуск
+init();

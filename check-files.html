@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Неиспользованные файлы</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1a1a1a; color: #fff; }
+        .file { margin: 5px 0; padding: 5px; background: #2a2a2a; }
+        .found { color: #4ade80; }
+        .missing { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>Анализ: какие файлы не используются</h1>
+    <button onclick="analyzeFiles()">Запустить анализ</button>
+    <div id="output"></div>
+
+    <script src="progress-data.js"></script>
+    <script>
+        async function analyzeFiles() {
+            const output = document.getElementById('output');
+            output.innerHTML = '<p>Анализирую файлы...</p>';
+
+            console.log('=== АНАЛИЗ ФАЙЛОВ ===\n');
+
+            // Получаем список всех алгоритмов из PROGRESS_LINES
+            const regex = /^- \[ \] ([🟢🟡🔴⚫]+) (\d+)\.(\d+)\.(\d+) (.+)$/;
+            let algorithms = [];
+            let currentSection = null;
+            let currentSubsection = null;
+
+            PROGRESS_LINES.forEach((line, index) => {
+                // Section
+                if (line.match(/^## \d+\. /)) {
+                    const match = line.match(/^## (\d+)\. (.+)$/);
+                    if (match) {
+                        currentSection = { id: match[1], name: match[2] };
+                    }
+                }
+                // Subsection
+                else if (line.match(/^### \d+\.\d+ /)) {
+                    const match = line.match(/^### (\d+)\.(\d+) (.+)$/);
+                    if (match && currentSection) {
+                        currentSubsection = { id: `${match[1]}.${match[2]}`, name: match[3] };
+                    }
+                }
+                // Algorithm
+                else {
+                    const match = line.match(regex);
+                    if (match && currentSection && currentSubsection) {
+                        algorithms.push({
+                            lineNum: index + 1,
+                            section: currentSection,
+                            subsection: currentSubsection,
+                            difficulty: match[1],
+                            id: `${match[2]}.${match[3]}.${match[4]}`,
+                            name: match[5]
+                        });
+                    }
+                }
+            });
+
+            console.log(`📊 Всего алгоритмов в PROGRESS.md: ${algorithms.length}`);
+
+            // Теперь проверяем какие файлы существуют
+            let results = [];
+
+            for (let algo of algorithms) {
+                const [sec, subsec, num] = algo.id.split('.');
+                const sectionFolder = `${sec.padStart(2, '0')}_${algo.section.name}`;
+                const subsectionFolder = `${subsec.padStart(2, '0')}_${algo.subsection.name}`;
+                const algoFile = `${num.padStart(2, '0')}_${algo.difficulty}_${algo.name}.md`;
+                const path = `data/algos/${sectionFolder}/${subsectionFolder}/${algoFile}`;
+
+                // Пробуем загрузить файл
+                try {
+                    const response = await fetch(path);
+                    const exists = response.ok;
+                    results.push({
+                        algo,
+                        path,
+                        exists
+                    });
+                } catch (e) {
+                    results.push({
+                        algo,
+                        path,
+                        exists: false
+                    });
+                }
+            }
+
+            // Выводим результаты
+            const existing = results.filter(r => r.exists);
+            const missing = results.filter(r => !r.exists);
+
+            console.log(`\n✅ Файлы существуют: ${existing.length}`);
+            console.log(`❌ Файлы НЕ НАЙДЕНЫ: ${missing.length}\n`);
+
+            if (missing.length > 0) {
+                console.log('=== ОТСУТСТВУЮЩИЕ ФАЙЛЫ ===');
+                missing.forEach(m => {
+                    console.log(`${m.algo.id} ${m.algo.difficulty} ${m.algo.name}`);
+                    console.log(`  Путь: ${m.path}`);
+                    console.log('');
+                });
+            }
+
+            // HTML вывод
+            let html = `
+                <h2>Результаты:</h2>
+                <p><strong>Алгоритмов в PROGRESS.md: ${algorithms.length}</strong></p>
+                <p class="found">✅ Файлы существуют: ${existing.length}</p>
+                <p class="missing">❌ Файлы не найдены: ${missing.length}</p>
+            `;
+
+            if (missing.length > 0) {
+                html += '<h3>Отсутствующие файлы:</h3>';
+                missing.forEach(m => {
+                    html += `<div class="file missing">
+                        <strong>${m.algo.id} ${m.algo.difficulty} ${m.algo.name}</strong><br>
+                        <small>Строка ${m.algo.lineNum}: ${m.path}</small>
+                    </div>`;
+                });
+            }
+
+            output.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
