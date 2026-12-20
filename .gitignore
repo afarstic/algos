@@ -50,4 +50,4 @@ server/db/database.db
 .claude/settings.local.json
 
 # Auth configuration with tokens
-config.js
+# config.js - временно разкомментирован для деплоя
