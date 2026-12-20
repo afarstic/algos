@@ -420,24 +420,47 @@ function toggleHideCompleted() {
 // Инициализация
 async function init() {
     console.log('⚡ init: Начало инициализации приложения...');
-    console.log('🔍 init: Проверка window.AUTH_CONFIG...', window.AUTH_CONFIG);
+    console.log('🔍 init: window =', window);
+    console.log('🔍 init: window.AUTH_CONFIG =', window.AUTH_CONFIG);
+    console.log('🔍 init: authSystem =', authSystem);
+    console.log('🔍 init: typeof authSystem =', typeof authSystem);
 
     // Проверка авторизации
     console.log('🔍 init: Проверка авторизации...');
-    if (!authSystem.isAuthenticated()) {
-        console.log('⚠️ init: Пользователь не авторизован, показываем форму входа');
+
+    try {
+        const isAuth = authSystem.isAuthenticated();
+        console.log('🔍 init: isAuthenticated() =', isAuth);
+
+        if (!isAuth) {
+            console.log('⚠️ init: Пользователь не авторизован, показываем форму входа');
+            showAuthModal();
+            return;
+        }
+    } catch (error) {
+        console.error('❌ init: Ошибка при проверке авторизации:', error);
         showAuthModal();
         return;
     }
 
     console.log('✅ init: Пользователь авторизован');
-    console.log('📥 init: Загрузка прогресса...');
-    await loadProgress();
 
-    console.log('📥 init: Парсинг структуры алгоритмов...');
-    await parseProgress();
+    try {
+        console.log('📥 init: Загрузка прогресса...');
+        await loadProgress();
+        console.log('✅ init: Прогресс загружен');
 
-    console.log('🎨 init: Рендеринг интерфейса...');
+        console.log('📥 init: Парсинг структуры алгоритмов...');
+        await parseProgress();
+        console.log('✅ init: Структура распарсена');
+
+        console.log('🎨 init: Рендеринг интерфейса...');
+    } catch (error) {
+        console.error('❌ init: Критическая ошибка:', error);
+        console.error('❌ init: Stack:', error.stack);
+        alert('Критическая ошибка загрузки. Смотри консоль (F12).');
+        return;
+    }
 
     // Настройка marked для KaTeX
     marked.use({
