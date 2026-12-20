@@ -1,4 +1,6 @@
-﻿// Загрузка структуры из файлов
+﻿console.log('📦 app.js: Начало загрузки скрипта');
+
+// Загрузка структуры из файлов
 let structure = [];
 let progress = {};
 let hideCompleted = false;
@@ -417,18 +419,25 @@ function toggleHideCompleted() {
 
 // Инициализация
 async function init() {
-    console.log('⚡ Инициализация приложения...');
+    console.log('⚡ init: Начало инициализации приложения...');
+    console.log('🔍 init: Проверка window.AUTH_CONFIG...', window.AUTH_CONFIG);
 
     // Проверка авторизации
+    console.log('🔍 init: Проверка авторизации...');
     if (!authSystem.isAuthenticated()) {
+        console.log('⚠️ init: Пользователь не авторизован, показываем форму входа');
         showAuthModal();
         return;
     }
 
+    console.log('✅ init: Пользователь авторизован');
+    console.log('📥 init: Загрузка прогресса...');
     await loadProgress();
+
+    console.log('📥 init: Парсинг структуры алгоритмов...');
     await parseProgress();
 
-    console.log('🎨 Рендеринг интерфейса...');
+    console.log('🎨 init: Рендеринг интерфейса...');
 
     // Настройка marked для KaTeX
     marked.use({
@@ -481,6 +490,7 @@ async function init() {
 
 // Показать модальное окно авторизации
 function showAuthModal() {
+    console.log('🔐 showAuthModal: Показываем форму авторизации');
     const main = document.getElementById('main');
     main.innerHTML = `
         <div style="max-width: 400px; margin: 100px auto; padding: 40px; background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border);">
@@ -540,11 +550,15 @@ function switchAuthTab(tab) {
 
 // Обработка входа
 async function handleLogin() {
+    console.log('🔑 handleLogin: Начало обработки входа');
     const username = document.getElementById('login-username').value.trim();
     const password = document.getElementById('login-password').value;
     const messageDiv = document.getElementById('auth-message');
 
+    console.log('🔑 handleLogin: username =', username, 'password length =', password.length);
+
     if (!username || !password) {
+        console.warn('⚠️ handleLogin: Не заполнены поля');
         messageDiv.textContent = 'Заполните все поля';
         messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
         messageDiv.style.color = '#ef4444';
@@ -552,21 +566,26 @@ async function handleLogin() {
         return;
     }
 
+    console.log('⏳ handleLogin: Отправка запроса на вход...');
     messageDiv.textContent = 'Вход...';
     messageDiv.style.background = 'rgba(234, 179, 8, 0.2)';
     messageDiv.style.color = '#eab308';
     messageDiv.style.display = 'block';
 
     const result = await authSystem.login(username, password);
+    console.log('📨 handleLogin: Результат =', result);
 
     if (result.success) {
+        console.log('✅ handleLogin: Успешный вход!');
         messageDiv.textContent = result.message;
         messageDiv.style.background = 'rgba(34, 197, 94, 0.2)';
         messageDiv.style.color = '#22c55e';
         setTimeout(() => {
+            console.log('🔄 handleLogin: Перезапуск init...');
             init();
         }, 500);
     } else {
+        console.error('❌ handleLogin: Ошибка входа:', result.message);
         messageDiv.textContent = result.message;
         messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
         messageDiv.style.color = '#ef4444';
@@ -575,11 +594,15 @@ async function handleLogin() {
 
 // Обработка регистрации
 async function handleRegister() {
+    console.log('📝 handleRegister: Начало обработки регистрации');
     const username = document.getElementById('register-username').value.trim();
     const password = document.getElementById('register-password').value;
     const messageDiv = document.getElementById('auth-message');
 
+    console.log('📝 handleRegister: username =', username, 'password length =', password.length);
+
     if (!username || !password) {
+        console.warn('⚠️ handleRegister: Не заполнены поля');
         messageDiv.textContent = 'Заполните все поля';
         messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
         messageDiv.style.color = '#ef4444';
@@ -587,18 +610,31 @@ async function handleRegister() {
         return;
     }
 
+    console.log('⏳ handleRegister: Отправка запроса на регистрацию...');
     messageDiv.textContent = 'Регистрация...';
     messageDiv.style.background = 'rgba(234, 179, 8, 0.2)';
     messageDiv.style.color = '#eab308';
     messageDiv.style.display = 'block';
 
     const result = await authSystem.register(username, password);
+    console.log('📨 handleRegister: Результат =', result);
 
     if (result.success) {
+        console.log('✅ handleRegister: Успешная регистрация!');
         messageDiv.textContent = result.message + ' Войдите в систему.';
         messageDiv.style.background = 'rgba(34, 197, 94, 0.2)';
         messageDiv.style.color = '#22c55e';
         setTimeout(() => {
+            console.log('🔄 handleRegister: Переключение на форму входа...');
+            switchAuthTab('login');
+        }, 1500);
+    } else {
+        console.error('❌ handleRegister: Ошибка регистрации:', result.message);
+        messageDiv.textContent = result.message;
+        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+        messageDiv.style.color = '#ef4444';
+    }
+}
             switchAuthTab('login');
         }, 1500);
     } else {
@@ -609,4 +645,6 @@ async function handleRegister() {
 }
 
 // Запуск
+console.log('🚀 app.js: Запуск init()...');
 init();
+console.log('✅ app.js: Скрипт загружен полностью');
