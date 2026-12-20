@@ -8,26 +8,31 @@ let difficultyFilter = null; // null = все, или '🟢', '🟡', '🔴', '�
 let openSections = new Set(); // Открытые секции
 let openSubsections = new Set(); // Открытые подсекции
 
-// Загрузка прогресса из localStorage
-function loadProgress() {
-    const saved = localStorage.getItem('algos-progress');
-    if (saved) {
-        progress = JSON.parse(saved);
+// Загрузка прогресса через систему авторизации
+async function loadProgress() {
+    if (authSystem.isAuthenticated()) {
+        progress = await authSystem.loadProgress();
     }
 }
 
-// Сохранение прогресса в localStorage
-function saveProgress() {
-    localStorage.setItem('algos-progress', JSON.stringify(progress));
+// Сохранение прогресса через систему авторизации
+async function saveProgress() {
+    if (authSystem.isAuthenticated()) {
+        await authSystem.saveProgress(progress);
+    }
 }
 
 // Переключение прогресса алгоритма
-function toggleProgress(algoId, event) {
+async function toggleProgress(algoId, event) {
     if (event) {
         event.stopPropagation();
     }
+    if (!authSystem.isAuthenticated()) {
+        showAuthModal();
+        return;
+    }
     progress[algoId] = !progress[algoId];
-    saveProgress();
+    await saveProgress();
     renderMain();
     renderSidebar();
 }
@@ -414,7 +419,13 @@ function toggleHideCompleted() {
 async function init() {
     console.log('⚡ Инициализация приложения...');
 
-    loadProgress();
+    // Проверка авторизации
+    if (!authSystem.isAuthenticated()) {
+        showAuthModal();
+        return;
+    }
+
+    await loadProgress();
     await parseProgress();
 
     console.log('🎨 Рендеринг интерфейса...');
@@ -446,6 +457,17 @@ async function init() {
     renderSidebar();
     renderMain();
 
+    // Показываем информацию о пользователе
+    const userInfo = document.getElementById('user-info');
+    const logoutBtn = document.getElementById('logout-btn');
+    const hideCompletedBtn = document.getElementById('hide-completed-btn');
+    if (userInfo && authSystem.isAuthenticated()) {
+        userInfo.textContent = `👤 ${authSystem.getCurrentUser()}`;
+        userInfo.style.display = 'inline';
+        logoutBtn.style.display = 'inline-flex';
+        hideCompletedBtn.style.display = 'inline-flex';
+    }
+
     console.log('✅ Приложение загружено!');
 
     // Скрываем прелоадер
@@ -454,6 +476,135 @@ async function init() {
         setTimeout(() => {
             preloader.classList.add('hidden');
         }, 300);
+    }
+}
+
+// Показать модальное окно авторизации
+function showAuthModal() {
+    const main = document.getElementById('main');
+    main.innerHTML = `
+        <div style="max-width: 400px; margin: 100px auto; padding: 40px; background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border);">
+            <h1 style="text-align: center; margin-bottom: 32px; font-size: 2rem;">🚀 Afarstic Algos</h1>
+
+            <div id="auth-tabs" style="display: flex; gap: 8px; margin-bottom: 24px;">
+                <button class="btn" id="tab-login" style="flex: 1;" onclick="switchAuthTab('login')">Вход</button>
+                <button class="btn" id="tab-register" style="flex: 1;" onclick="switchAuthTab('register')">Регистрация</button>
+            </div>
+
+            <div id="login-form">
+                <input type="text" id="login-username" placeholder="Никнейм" style="width: 100%; padding: 12px; margin-bottom: 12px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
+                <input type="password" id="login-password" placeholder="Пароль" style="width: 100%; padding: 12px; margin-bottom: 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
+                <button class="btn" onclick="handleLogin()" style="width: 100%; padding: 14px; background: var(--accent); color: var(--bg-primary); font-weight: 700;">Войти</button>
+            </div>
+
+            <div id="register-form" style="display: none;">
+                <input type="text" id="register-username" placeholder="Никнейм (мин. 3 символа)" style="width: 100%; padding: 12px; margin-bottom: 12px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
+                <input type="password" id="register-password" placeholder="Пароль (мин. 6 символов)" style="width: 100%; padding: 12px; margin-bottom: 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
+                <button class="btn" onclick="handleRegister()" style="width: 100%; padding: 14px; background: var(--accent); color: var(--bg-primary); font-weight: 700;">Зарегистрироваться</button>
+            </div>
+
+            <div id="auth-message" style="margin-top: 16px; padding: 12px; border-radius: 8px; text-align: center; display: none;"></div>
+        </div>
+    `;
+
+    // Активируем вкладку входа
+    document.getElementById('tab-login').style.background = 'var(--accent)';
+    document.getElementById('tab-login').style.color = 'var(--bg-primary)';
+}
+
+// Переключение вкладок авторизации
+function switchAuthTab(tab) {
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+
+    if (tab === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        tabLogin.style.background = 'var(--accent)';
+        tabLogin.style.color = 'var(--bg-primary)';
+        tabRegister.style.background = 'var(--bg-tertiary)';
+        tabRegister.style.color = 'var(--text-primary)';
+    } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        tabLogin.style.background = 'var(--bg-tertiary)';
+        tabLogin.style.color = 'var(--text-primary)';
+        tabRegister.style.background = 'var(--accent)';
+        tabRegister.style.color = 'var(--bg-primary)';
+    }
+
+    document.getElementById('auth-message').style.display = 'none';
+}
+
+// Обработка входа
+async function handleLogin() {
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const messageDiv = document.getElementById('auth-message');
+
+    if (!username || !password) {
+        messageDiv.textContent = 'Заполните все поля';
+        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+        messageDiv.style.color = '#ef4444';
+        messageDiv.style.display = 'block';
+        return;
+    }
+
+    messageDiv.textContent = 'Вход...';
+    messageDiv.style.background = 'rgba(234, 179, 8, 0.2)';
+    messageDiv.style.color = '#eab308';
+    messageDiv.style.display = 'block';
+
+    const result = await authSystem.login(username, password);
+
+    if (result.success) {
+        messageDiv.textContent = result.message;
+        messageDiv.style.background = 'rgba(34, 197, 94, 0.2)';
+        messageDiv.style.color = '#22c55e';
+        setTimeout(() => {
+            init();
+        }, 500);
+    } else {
+        messageDiv.textContent = result.message;
+        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+        messageDiv.style.color = '#ef4444';
+    }
+}
+
+// Обработка регистрации
+async function handleRegister() {
+    const username = document.getElementById('register-username').value.trim();
+    const password = document.getElementById('register-password').value;
+    const messageDiv = document.getElementById('auth-message');
+
+    if (!username || !password) {
+        messageDiv.textContent = 'Заполните все поля';
+        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+        messageDiv.style.color = '#ef4444';
+        messageDiv.style.display = 'block';
+        return;
+    }
+
+    messageDiv.textContent = 'Регистрация...';
+    messageDiv.style.background = 'rgba(234, 179, 8, 0.2)';
+    messageDiv.style.color = '#eab308';
+    messageDiv.style.display = 'block';
+
+    const result = await authSystem.register(username, password);
+
+    if (result.success) {
+        messageDiv.textContent = result.message + ' Войдите в систему.';
+        messageDiv.style.background = 'rgba(34, 197, 94, 0.2)';
+        messageDiv.style.color = '#22c55e';
+        setTimeout(() => {
+            switchAuthTab('login');
+        }, 1500);
+    } else {
+        messageDiv.textContent = result.message;
+        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+        messageDiv.style.color = '#ef4444';
     }
 }
 

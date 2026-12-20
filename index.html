@@ -600,8 +600,12 @@
             </h1>
         </div>
         <div class="controls">
-            <button class="btn" onclick="toggleHideCompleted()">
+            <span id="user-info" style="color: var(--text-secondary); margin-right: 12px; display: none;"></span>
+            <button class="btn" onclick="toggleHideCompleted()" id="hide-completed-btn" style="display: none;">
                 <span id="hide-btn-text">👁️ Скрыть пройденные</span>
+            </button>
+            <button class="btn" onclick="authSystem.logout()" id="logout-btn" style="display: none;">
+                🚪 Выйти
             </button>
         </div>
     </header>
@@ -616,6 +620,7 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension@5.0.1/dist/index.umd.min.js"></script>
     <script src="algo-structure.js"></script>
+    <script src="auth.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
