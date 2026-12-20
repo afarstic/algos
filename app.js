@@ -524,145 +524,60 @@ function showAuthModal() {
     const main = document.getElementById('main');
     main.innerHTML = `
         <div style="max-width: 420px; margin: 100px auto; padding: 48px; background: var(--bg-secondary); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
-            <h1 style="text-align: center; margin-bottom: 40px; font-size: 2.2rem; font-weight: 700;">🚀 Afarstic Algos</h1>
+            <h1 style="text-align: center; margin-bottom: 20px; font-size: 2.2rem; font-weight: 700;">🔐 Afarstic Algos</h1>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 40px; font-size: 0.95rem;">Введите ключ доступа</p>
 
-            <div id="auth-tabs" style="display: flex; gap: 12px; margin-bottom: 32px;">
-                <button class="btn" id="tab-login" style="flex: 1; justify-content: center;" onclick="switchAuthTab('login')">Вход</button>
-                <button class="btn" id="tab-register" style="flex: 1; justify-content: center;" onclick="switchAuthTab('register')">Регистрация</button>
-            </div>
-
-            <div id="login-form">
-                <input type="text" id="login-username" placeholder="Никнейм" style="width: 100%; padding: 14px 16px; margin-bottom: 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
-                <input type="password" id="login-password" placeholder="Пароль" style="width: 100%; padding: 14px 16px; margin-bottom: 20px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
-                <button class="btn" onclick="handleLogin()" style="width: 100%; padding: 16px; background: var(--accent); color: var(--bg-primary); font-weight: 700; font-size: 1.05rem; justify-content: center; border: none;">Войти</button>
-            </div>
-
-            <div id="register-form" style="display: none;">
-                <input type="text" id="register-username" placeholder="Никнейм (мин. 3 символа)" style="width: 100%; padding: 14px 16px; margin-bottom: 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
-                <input type="password" id="register-password" placeholder="Пароль (мин. 6 символов)" style="width: 100%; padding: 14px 16px; margin-bottom: 20px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
-                <button class="btn" onclick="handleRegister()" style="width: 100%; padding: 16px; background: var(--accent); color: var(--bg-primary); font-weight: 700; font-size: 1.05rem; justify-content: center; border: none;">Зарегистрироваться</button>
-            </div>
+            <input type="password" id="access-key" placeholder="Ключ доступа" style="width: 100%; padding: 14px 16px; margin-bottom: 20px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s; font-family: monospace; letter-spacing: 2px;">
+            <button class="btn" onclick="handleAccessKey()" style="width: 100%; padding: 16px; background: var(--accent); color: var(--bg-primary); font-weight: 700; font-size: 1.05rem; justify-content: center; border: none;">Войти</button>
 
             <div id="auth-message" style="margin-top: 20px; padding: 14px; border-radius: 10px; text-align: center; display: none; font-weight: 500;"></div>
         </div>
     `;
 
-    // Активируем вкладку входа
-    document.getElementById('tab-login').style.background = 'var(--accent)';
-    document.getElementById('tab-login').style.color = 'var(--bg-primary)';
+    // Enter для входа
+    document.getElementById('access-key').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            handleAccessKey();
+        }
+    });
 }
 
-// Переключение вкладок авторизации
-function switchAuthTab(tab) {
-    const loginForm = document.getElementById('login-form');
-    const registerForm = document.getElementById('register-form');
-    const tabLogin = document.getElementById('tab-login');
-    const tabRegister = document.getElementById('tab-register');
-
-    if (tab === 'login') {
-        loginForm.style.display = 'block';
-        registerForm.style.display = 'none';
-        tabLogin.style.background = 'var(--accent)';
-        tabLogin.style.color = 'var(--bg-primary)';
-        tabRegister.style.background = 'var(--bg-tertiary)';
-        tabRegister.style.color = 'var(--text-primary)';
-    } else {
-        loginForm.style.display = 'none';
-        registerForm.style.display = 'block';
-        tabLogin.style.background = 'var(--bg-tertiary)';
-        tabLogin.style.color = 'var(--text-primary)';
-        tabRegister.style.background = 'var(--accent)';
-        tabRegister.style.color = 'var(--bg-primary)';
-    }
-
-    document.getElementById('auth-message').style.display = 'none';
-}
-
-// Обработка входа
-async function handleLogin() {
-    console.log('🔑 handleLogin: Начало обработки входа');
-    const username = document.getElementById('login-username').value.trim();
-    const password = document.getElementById('login-password').value;
+// Обработка ввода ключа доступа
+async function handleAccessKey() {
+    console.log('🔑 handleAccessKey: Проверка ключа...');
+    const key = document.getElementById('access-key').value.trim();
     const messageDiv = document.getElementById('auth-message');
 
-    console.log('🔑 handleLogin: username =', username, 'password length =', password.length);
-
-    if (!username || !password) {
-        console.warn('⚠️ handleLogin: Не заполнены поля');
-        messageDiv.textContent = 'Заполните все поля';
+    if (!key) {
+        messageDiv.textContent = 'Введите ключ доступа';
         messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
         messageDiv.style.color = '#ef4444';
         messageDiv.style.display = 'block';
         return;
     }
 
-    console.log('⏳ handleLogin: Отправка запроса на вход...');
-    messageDiv.textContent = 'Вход...';
+    messageDiv.textContent = 'Проверка...';
     messageDiv.style.background = 'rgba(234, 179, 8, 0.2)';
     messageDiv.style.color = '#eab308';
     messageDiv.style.display = 'block';
 
-    const result = await authSystem.login(username, password);
-    console.log('📨 handleLogin: Результат =', result);
+    const result = await authSystem.login(key);
 
     if (result.success) {
-        console.log('✅ handleLogin: Успешный вход!');
-        messageDiv.textContent = result.message;
+        console.log('✅ handleAccessKey: Доступ разрешён!');
+        messageDiv.textContent = 'Доступ разрешён ✓';
         messageDiv.style.background = 'rgba(34, 197, 94, 0.2)';
         messageDiv.style.color = '#22c55e';
         setTimeout(() => {
-            console.log('🔄 handleLogin: Перезапуск init...');
             init();
         }, 500);
     } else {
-        console.error('❌ handleLogin: Ошибка входа:', result.message);
+        console.error('❌ handleAccessKey: Неверный ключ');
         messageDiv.textContent = result.message;
         messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
         messageDiv.style.color = '#ef4444';
-    }
-}
-
-// Обработка регистрации
-async function handleRegister() {
-    console.log('📝 handleRegister: Начало обработки регистрации');
-    const username = document.getElementById('register-username').value.trim();
-    const password = document.getElementById('register-password').value;
-    const messageDiv = document.getElementById('auth-message');
-
-    console.log('📝 handleRegister: username =', username, 'password length =', password.length);
-
-    if (!username || !password) {
-        console.warn('⚠️ handleRegister: Не заполнены поля');
-        messageDiv.textContent = 'Заполните все поля';
-        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
-        messageDiv.style.color = '#ef4444';
-        messageDiv.style.display = 'block';
-        return;
-    }
-
-    console.log('⏳ handleRegister: Отправка запроса на регистрацию...');
-    messageDiv.textContent = 'Регистрация...';
-    messageDiv.style.background = 'rgba(234, 179, 8, 0.2)';
-    messageDiv.style.color = '#eab308';
-    messageDiv.style.display = 'block';
-
-    const result = await authSystem.register(username, password);
-    console.log('📨 handleRegister: Результат =', result);
-
-    if (result.success) {
-        console.log('✅ handleRegister: Успешная регистрация!');
-        messageDiv.textContent = result.message + ' Войдите в систему.';
-        messageDiv.style.background = 'rgba(34, 197, 94, 0.2)';
-        messageDiv.style.color = '#22c55e';
-        setTimeout(() => {
-            console.log('🔄 handleRegister: Переключение на форму входа...');
-            switchAuthTab('login');
-        }, 1500);
-    } else {
-        console.error('❌ handleRegister: Ошибка регистрации:', result.message);
-        messageDiv.textContent = result.message;
-        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
-        messageDiv.style.color = '#ef4444';
+        document.getElementById('access-key').value = '';
+        document.getElementById('access-key').focus();
     }
 }
 
