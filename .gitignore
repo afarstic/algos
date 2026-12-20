@@ -49,5 +49,5 @@ server/db/database.db
 # Personal/Local settings
 .claude/settings.local.json
 
-# Auth configuration with tokens (после настройки можно раскомментировать)
-# auth.js
+# Auth configuration with tokens
+config.js

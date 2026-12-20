@@ -2,8 +2,13 @@
 class AuthSystem {
     constructor() {
         this.currentUser = null;
-        this.GIST_ID = 'YOUR_GIST_ID'; // Замените на ID вашего gist
-        this.GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN'; // Персональный токен GitHub
+        // Получаем данные из глобального конфига (config.js)
+        this.GIST_ID = window.AUTH_CONFIG?.GIST_ID || '';
+        this.GITHUB_TOKEN = window.AUTH_CONFIG?.GITHUB_TOKEN || '';
+
+        if (!this.GIST_ID || !this.GITHUB_TOKEN) {
+            console.error('❌ Конфигурация не найдена! Создайте config.js с AUTH_CONFIG');
+        }
     }
 
     // SHA-256 хеширование
