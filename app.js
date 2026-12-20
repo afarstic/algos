@@ -658,14 +658,6 @@ async function handleRegister() {
         messageDiv.style.color = '#ef4444';
     }
 }
-            switchAuthTab('login');
-        }, 1500);
-    } else {
-        messageDiv.textContent = result.message;
-        messageDiv.style.background = 'rgba(239, 68, 68, 0.2)';
-        messageDiv.style.color = '#ef4444';
-    }
-}
 
 // Запуск
 console.log('🚀 app.js: Запуск init()...');
