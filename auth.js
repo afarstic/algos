@@ -1,14 +1,9 @@
-// Система авторизации с GitHub Gist в качестве базы данных
+// Система авторизации через серверный API (безопасно - токены на сервере)
 class AuthSystem {
     constructor() {
         this.currentUser = null;
-        // Получаем данные из глобального конфига (config.js)
-        this.GIST_ID = window.AUTH_CONFIG?.GIST_ID || '';
-        this.GITHUB_TOKEN = window.AUTH_CONFIG?.GITHUB_TOKEN || '';
-
-        if (!this.GIST_ID || !this.GITHUB_TOKEN) {
-            console.error('❌ Конфигурация не найдена! Создайте config.js с AUTH_CONFIG');
-        }
+        // URL вашего Cloudflare Worker (настроите после деплоя)
+        this.API_URL = window.AUTH_CONFIG?.API_URL || 'https://your-worker.workers.dev';
     }
 
     // SHA-256 хеширование
@@ -20,50 +15,35 @@ class AuthSystem {
         return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    // Загрузка данных с GitHub Gist
-    async loadFromGist() {
+    // Загрузка данных через серверный API
+    async loadFromAPI() {
         try {
-            const response = await fetch(`https://api.github.com/gists/${this.GIST_ID}`, {
-                headers: {
-                    'Authorization': `token ${this.GITHUB_TOKEN}`,
-                    'Accept': 'application/vnd.github.v3+json'
-                }
-            });
+            const response = await fetch(`${this.API_URL}/load`);
 
             if (!response.ok) throw new Error('Failed to load data');
 
-            const gist = await response.json();
-            const content = gist.files['users.json'].content;
-            return JSON.parse(content);
+            return await response.json();
         } catch (error) {
-            console.error('Error loading from Gist:', error);
+            console.error('Error loading from API:', error);
             return { users: {}, progress: {} };
         }
     }
 
-    // Сохранение данных в GitHub Gist
-    async saveToGist(data) {
+    // Сохранение данных через серверный API
+    async saveToAPI(data) {
         try {
-            const response = await fetch(`https://api.github.com/gists/${this.GIST_ID}`, {
-                method: 'PATCH',
+            const response = await fetch(`${this.API_URL}/save`, {
+                method: 'POST',
                 headers: {
-                    'Authorization': `token ${this.GITHUB_TOKEN}`,
-                    'Accept': 'application/vnd.github.v3+json',
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({
-                    files: {
-                        'users.json': {
-                            content: JSON.stringify(data, null, 2)
-                        }
-                    }
-                })
+                body: JSON.stringify(data)
             });
 
             if (!response.ok) throw new Error('Failed to save data');
             return true;
         } catch (error) {
-            console.error('Error saving to Gist:', error);
+            console.error('Error saving to API:', error);
             return false;
         }
     }
@@ -74,7 +54,7 @@ class AuthSystem {
             return { success: false, message: 'Ник минимум 3 символа, пароль минимум 6' };
         }
 
-        const data = await this.loadFromGist();
+        const data = await this.loadFromAPI();
 
         if (data.users[username]) {
             return { success: false, message: 'Пользователь уже существует' };
@@ -87,7 +67,7 @@ class AuthSystem {
         };
         data.progress[username] = {};
 
-        const saved = await this.saveToGist(data);
+        const saved = await this.saveToAPI(data);
         if (saved) {
             return { success: true, message: 'Регистрация успешна!' };
         } else {
@@ -97,7 +77,7 @@ class AuthSystem {
 
     // Вход пользователя
     async login(username, password) {
-        const data = await this.loadFromGist();
+        const data = await this.loadFromAPI();
 
         if (!data.users[username]) {
             return { success: false, message: 'Пользователь не найден' };
@@ -133,7 +113,7 @@ class AuthSystem {
     async loadProgress() {
         if (!this.isAuthenticated()) return {};
 
-        const data = await this.loadFromGist();
+        const data = await this.loadFromAPI();
         return data.progress[this.currentUser] || {};
     }
 
@@ -141,9 +121,9 @@ class AuthSystem {
     async saveProgress(progress) {
         if (!this.isAuthenticated()) return false;
 
-        const data = await this.loadFromGist();
+        const data = await this.loadFromAPI();
         data.progress[this.currentUser] = progress;
-        return await this.saveToGist(data);
+        return await this.saveToAPI(data);
     }
 
     // Получить текущего пользователя

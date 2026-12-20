@@ -1,7 +1,6 @@
-// Пример конфигурации для авторизации
-// Скопируйте этот файл в config.js и заполните своими данными
+// Пример конфигурации
+// Скопируйте этот файл в config.js и укажите URL вашего Cloudflare Worker
 
 window.AUTH_CONFIG = {
-    GIST_ID: 'YOUR_GIST_ID', // ID вашего секретного Gist
-    GITHUB_TOKEN: 'YOUR_GITHUB_TOKEN' // Ваш Personal Access Token
+    API_URL: 'https://your-worker-name.workers.dev'
 };
