@@ -523,27 +523,27 @@ function showAuthModal() {
 
     const main = document.getElementById('main');
     main.innerHTML = `
-        <div style="max-width: 400px; margin: 100px auto; padding: 40px; background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border);">
-            <h1 style="text-align: center; margin-bottom: 32px; font-size: 2rem;">🚀 Afarstic Algos</h1>
+        <div style="max-width: 420px; margin: 100px auto; padding: 48px; background: var(--bg-secondary); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
+            <h1 style="text-align: center; margin-bottom: 40px; font-size: 2.2rem; font-weight: 700;">🚀 Afarstic Algos</h1>
 
-            <div id="auth-tabs" style="display: flex; gap: 8px; margin-bottom: 24px;">
-                <button class="btn" id="tab-login" style="flex: 1;" onclick="switchAuthTab('login')">Вход</button>
-                <button class="btn" id="tab-register" style="flex: 1;" onclick="switchAuthTab('register')">Регистрация</button>
+            <div id="auth-tabs" style="display: flex; gap: 12px; margin-bottom: 32px;">
+                <button class="btn" id="tab-login" style="flex: 1; justify-content: center;" onclick="switchAuthTab('login')">Вход</button>
+                <button class="btn" id="tab-register" style="flex: 1; justify-content: center;" onclick="switchAuthTab('register')">Регистрация</button>
             </div>
 
             <div id="login-form">
-                <input type="text" id="login-username" placeholder="Никнейм" style="width: 100%; padding: 12px; margin-bottom: 12px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
-                <input type="password" id="login-password" placeholder="Пароль" style="width: 100%; padding: 12px; margin-bottom: 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
-                <button class="btn" onclick="handleLogin()" style="width: 100%; padding: 14px; background: var(--accent); color: var(--bg-primary); font-weight: 700;">Войти</button>
+                <input type="text" id="login-username" placeholder="Никнейм" style="width: 100%; padding: 14px 16px; margin-bottom: 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
+                <input type="password" id="login-password" placeholder="Пароль" style="width: 100%; padding: 14px 16px; margin-bottom: 20px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
+                <button class="btn" onclick="handleLogin()" style="width: 100%; padding: 16px; background: var(--accent); color: var(--bg-primary); font-weight: 700; font-size: 1.05rem; justify-content: center; border: none;">Войти</button>
             </div>
 
             <div id="register-form" style="display: none;">
-                <input type="text" id="register-username" placeholder="Никнейм (мин. 3 символа)" style="width: 100%; padding: 12px; margin-bottom: 12px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
-                <input type="password" id="register-password" placeholder="Пароль (мин. 6 символов)" style="width: 100%; padding: 12px; margin-bottom: 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
-                <button class="btn" onclick="handleRegister()" style="width: 100%; padding: 14px; background: var(--accent); color: var(--bg-primary); font-weight: 700;">Зарегистрироваться</button>
+                <input type="text" id="register-username" placeholder="Никнейм (мин. 3 символа)" style="width: 100%; padding: 14px 16px; margin-bottom: 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
+                <input type="password" id="register-password" placeholder="Пароль (мин. 6 символов)" style="width: 100%; padding: 14px 16px; margin-bottom: 20px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.3s;">
+                <button class="btn" onclick="handleRegister()" style="width: 100%; padding: 16px; background: var(--accent); color: var(--bg-primary); font-weight: 700; font-size: 1.05rem; justify-content: center; border: none;">Зарегистрироваться</button>
             </div>
 
-            <div id="auth-message" style="margin-top: 16px; padding: 12px; border-radius: 8px; text-align: center; display: none;"></div>
+            <div id="auth-message" style="margin-top: 20px; padding: 14px; border-radius: 10px; text-align: center; display: none; font-weight: 500;"></div>
         </div>
     `;
 
