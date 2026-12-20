@@ -514,6 +514,13 @@ async function init() {
 // Показать модальное окно авторизации
 function showAuthModal() {
     console.log('🔐 showAuthModal: Показываем форму авторизации');
+
+    // Скрываем прелоадер
+    const preloader = document.getElementById('preloader');
+    if (preloader) {
+        preloader.classList.add('hidden');
+    }
+
     const main = document.getElementById('main');
     main.innerHTML = `
         <div style="max-width: 400px; margin: 100px auto; padding: 40px; background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border);">
