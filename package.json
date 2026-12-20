@@ -1,0 +1,21 @@
+{
+  "name": "afarstic-algos",
+  "version": "1.0.0",
+  "description": "Алгоритмы олимпиадного программирования",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "generate": "node generate-embedded.js",
+    "open": "start index.html"
+  },
+  "keywords": [
+    "algorithms",
+    "competitive-programming",
+    "olympiad"
+  ],
+  "author": "afarstic",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

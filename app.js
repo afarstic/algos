@@ -5,6 +5,8 @@ let hideCompleted = false;
 let currentAlgo = null;
 let sidebarOpen = true;
 let difficultyFilter = null; // null = все, или '🟢', '🟡', '🔴', '⚫'
+let openSections = new Set(); // Открытые секции
+let openSubsections = new Set(); // Открытые подсекции
 
 // Загрузка прогресса из localStorage
 function loadProgress() {
@@ -37,7 +39,15 @@ async function parseProgress() {
 
         // Используем структуру из algo-structure.js
         if (typeof ALGO_STRUCTURE === 'undefined') {
-            console.error('❌ ALGO_STRUCTURE не найден!');
+            console.error('❌ ALGO_STRUCTURE не найден! Запустите: npm run generate');
+            const main = document.getElementById('main');
+            main.innerHTML = `
+                <div style="text-align: center; padding: 60px;">
+                    <h2 style="color: var(--diff-hard); margin-bottom: 20px;">❌ Структура не найдена</h2>
+                    <p style="color: var(--text-secondary);">Запустите генерацию структуры:</p>
+                    <code style="display: block; margin-top: 20px; padding: 20px; background: var(--bg-secondary); border-radius: 8px;">npm run generate</code>
+                </div>
+            `;
             return;
         }
 
@@ -101,27 +111,29 @@ function renderSidebar() {
 
     for (const section of structure) {
         const sectionId = `section-${section.id}`;
+        const isOpen = openSections.has(sectionId);
 
         html += `<div class="section">`;
         html += `<div class="section-title" onclick="toggleSection('${sectionId}')">
-            <span class="section-arrow">▸</span>
+            <span class="section-arrow">${isOpen ? '▾' : '▸'}</span>
             <span style="flex: 1">${section.id}. ${section.name}</span>
         </div>`;
 
-        html += `<div class="section-content" id="${sectionId}">`;
+        html += `<div class="section-content ${isOpen ? 'show' : ''}" id="${sectionId}">`;
 
         for (const subsection of section.subsections) {
             const stats = getSubsectionStats(subsection);
             const subsecId = `subsec-${subsection.id}`;
+            const isSubOpen = openSubsections.has(subsecId);
 
             html += `<div class="subsection">`;
             html += `<div class="subsection-header" onclick="toggleSubsection('${subsecId}')">
-                <span>▸</span>
+                <span>${isSubOpen ? '▾' : '▸'}</span>
                 <span style="flex: 1">${subsection.name}</span>
                 <span style="font-size: 0.85rem; color: var(--text-secondary)">${stats.completed}/${stats.total}</span>
             </div>`;
 
-            html += `<div class="algo-list" id="${subsecId}">`;
+            html += `<div class="algo-list ${isSubOpen ? 'show' : ''}" id="${subsecId}">`;
 
             for (const algo of subsection.algos) {
                 const completed = progress[algo.id];
@@ -157,6 +169,13 @@ function toggleSection(sectionId) {
     const arrow = element.previousElementSibling.querySelector('.section-arrow');
     element.classList.toggle('show');
     arrow.textContent = element.classList.contains('show') ? '▾' : '▸';
+
+    // Сохраняем состояние
+    if (element.classList.contains('show')) {
+        openSections.add(sectionId);
+    } else {
+        openSections.delete(sectionId);
+    }
 }
 
 // Получить статистику подраздела
@@ -172,6 +191,13 @@ function toggleSubsection(subsecId) {
     const arrow = element.previousElementSibling.querySelector('span:first-child');
     element.classList.toggle('show');
     arrow.textContent = element.classList.contains('show') ? '▾' : '▸';
+
+    // Сохраняем состояние
+    if (element.classList.contains('show')) {
+        openSubsections.add(subsecId);
+    } else {
+        openSubsections.delete(subsecId);
+    }
 }
 
 // Рендеринг главной страницы
@@ -193,8 +219,14 @@ function renderMain() {
         easy: allAlgos.filter(a => a.difficulty === '🟢').length,
         medium: allAlgos.filter(a => a.difficulty === '🟡').length,
         hard: allAlgos.filter(a => a.difficulty === '🔴').length,
-        expert: allAlgos.filter(a => a.difficulty === '⚫').length
+        expert: allAlgos.filter(a => a.difficulty === '⚫').length,
+        easyCompleted: allAlgos.filter(a => a.difficulty === '🟢' && progress[a.id]).length,
+        mediumCompleted: allAlgos.filter(a => a.difficulty === '🟡' && progress[a.id]).length,
+        hardCompleted: allAlgos.filter(a => a.difficulty === '🔴' && progress[a.id]).length,
+        expertCompleted: allAlgos.filter(a => a.difficulty === '⚫' && progress[a.id]).length
     };
+
+    const percentage = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
 
     let html = `
         <h1 style="font-size: 3rem; margin-bottom: 16px; font-weight: 900; letter-spacing: -0.02em;">
@@ -203,31 +235,53 @@ function renderMain() {
         <p style="color: var(--text-secondary); margin-bottom: 48px; font-size: 1.1rem;">Коллекция из ${stats.total} алгоритмов от базового до международного уровня</p>
 
         <div class="stats">
-            <div class="stat-card">
+            <div class="stat-card non-clickable">
                 <div class="stat-value">${stats.completed}</div>
                 <div class="stat-label">Пройдено</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card non-clickable">
                 <div class="stat-value">${stats.total}</div>
                 <div class="stat-label">Всего алгоритмов</div>
             </div>
-        </div>
-
-        <div style="display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap;">
-            <div style="background: ${difficultyFilter === '🟢' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(34, 197, 94, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '🟢' ? '#22c55e' : 'transparent'}; transition: all 0.2s;" onclick="toggleDifficultyFilter('🟢')">
-                🟢 ${stats.easy} База
-            </div>
-            <div style="background: ${difficultyFilter === '🟡' ? 'rgba(234, 179, 8, 0.3)' : 'rgba(234, 179, 8, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '🟡' ? '#eab308' : 'transparent'}; transition: all 0.2s;" onclick="toggleDifficultyFilter('🟡')">
-                🟡 ${stats.medium} Регион
-            </div>
-            <div style="background: ${difficultyFilter === '🔴' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '🔴' ? '#ef4444' : 'transparent'}; transition: all 0.2s;" onclick="toggleDifficultyFilter('🔴')">
-                🔴 ${stats.hard} Закл
-            </div>
-            <div style="background: ${difficultyFilter === '⚫' ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.1)'}; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid ${difficultyFilter === '⚫' ? '#ffffff' : 'transparent'}; transition: all 0.2s; color: ${difficultyFilter === '⚫' ? '#000000' : 'inherit'};" onclick="toggleDifficultyFilter('⚫')">
-                ⚫ ${stats.expert} Хардкор
+            <div class="stat-card non-clickable">
+                <div class="stat-value">${percentage}%</div>
+                <div class="stat-label">Прогресс</div>
             </div>
         </div>
 
+        <h2 style="font-size: 1.5rem; margin: 40px 0 24px 0; font-weight: 700;">Статистика по уровням</h2>
+        <div class="stats">
+            <div class="stat-card clickable" style="border-left: 4px solid #22c55e; ${difficultyFilter === '🟢' ? 'background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e;' : ''}" onclick="toggleDifficultyFilter('🟢')">
+                <div class="stat-value" style="font-size: 2rem;">${stats.easyCompleted}/${stats.easy}</div>
+                <div class="stat-label">🟢 База</div>
+                <div style="margin-top: 12px; height: 8px; background: rgba(34, 197, 94, 0.2); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; background: #22c55e; width: ${stats.easy > 0 ? (stats.easyCompleted / stats.easy * 100) : 0}%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+            <div class="stat-card clickable" style="border-left: 4px solid #eab308; ${difficultyFilter === '🟡' ? 'background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308;' : ''}" onclick="toggleDifficultyFilter('🟡')">
+                <div class="stat-value" style="font-size: 2rem;">${stats.mediumCompleted}/${stats.medium}</div>
+                <div class="stat-label">🟡 Регион</div>
+                <div style="margin-top: 12px; height: 8px; background: rgba(234, 179, 8, 0.2); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; background: #eab308; width: ${stats.medium > 0 ? (stats.mediumCompleted / stats.medium * 100) : 0}%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+            <div class="stat-card clickable" style="border-left: 4px solid #ef4444; ${difficultyFilter === '🔴' ? 'background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444;' : ''}" onclick="toggleDifficultyFilter('🔴')">
+                <div class="stat-value" style="font-size: 2rem;">${stats.hardCompleted}/${stats.hard}</div>
+                <div class="stat-label">🔴 Закл</div>
+                <div style="margin-top: 12px; height: 8px; background: rgba(239, 68, 68, 0.2); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; background: #ef4444; width: ${stats.hard > 0 ? (stats.hardCompleted / stats.hard * 100) : 0}%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+            <div class="stat-card clickable" style="border-left: 4px solid #ffffff; ${difficultyFilter === '⚫' ? 'background: rgba(255, 255, 255, 0.15); border: 1px solid #ffffff;' : ''}" onclick="toggleDifficultyFilter('⚫')">
+                <div class="stat-value" style="font-size: 2rem;">${stats.expertCompleted}/${stats.expert}</div>
+                <div class="stat-label">⚫ Хардкор</div>
+                <div style="margin-top: 12px; height: 8px; background: rgba(255, 255, 255, 0.2); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; background: #ffffff; width: ${stats.expert > 0 ? (stats.expertCompleted / stats.expert * 100) : 0}%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+        </div>
+
+        <h2 style="font-size: 1.5rem; margin: 60px 0 24px 0; font-weight: 700; padding-top: 40px; border-top: 2px solid var(--border);">Все алгоритмы</h2>
         <div class="algo-grid">
     `;
 

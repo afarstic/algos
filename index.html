@@ -309,10 +309,18 @@
             padding: 28px;
             border-radius: 16px;
             border: 1px solid var(--border);
-            transition: all 0.3s;
         }
 
-        .stat-card:hover {
+        .stat-card.non-clickable {
+            transition: none;
+        }
+
+        .stat-card.clickable {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card.clickable:hover {
             border-color: var(--text-secondary);
             box-shadow: 0 8px 24px rgba(255, 255, 255, 0.05);
             transform: translateY(-2px);
