@@ -1,59 +1,79 @@
 # 🚀 Afarstic Algos
 
-Интерактивная система изучения алгоритмов олимпиадного программирования с авторизацией и синхронизацией прогресса через GitHub.
+Интерактивная система изучения алгоритмов олимпиадного программирования с авторизацией и сохранением прогресса.
 
 ## 🔐 Настройка авторизации
 
-Для работы системы авторизации необходимо настроить GitHub Gist для хранения данных пользователей:
+### Текущий ключ доступа
 
-### Шаг 1: Создание Personal Access Token
+Для входа используется ключ доступа, хэш которого хранится в `auth.js`.
 
-1. Перейдите в [GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)](https://github.com/settings/tokens)
-2. Нажмите **Generate new token (classic)**
-3. Задайте имя токена (например: `algos-auth`)
-4. Выберите срок действия: **No expiration** (или по вашему усмотрению)
-5. Выберите права доступа: только **gist** (полный доступ к gists)
-6. Нажмите **Generate token**
-7. **ВАЖНО:** Скопируйте токен - он больше не будет показан!
+Текущий SHA-256 хэш: `fe74019de3adeef2cb20ee630d359507e5a73c8502cdd0e6825cb76694aa5048`
 
-### Шаг 2: Создание Gist для хранения данных
+### Изменение ключа доступа
 
-1. Перейдите на [gist.github.com](https://gist.github.com)
-2. Создайте новый секретный Gist:
-   - **Filename:** `users.json`
-   - **Content:**
-   ```json
-   {
-     "users": {},
-     "progress": {}
-   }
-   ```
-3. Нажмите **Create secret gist**
-4. Скопируйте ID gist из URL (например: `https://gist.github.com/afarstic/abc123def456` → `abc123def456`)
+Чтобы создать новый ключ:
 
-### Шаг 3: Настройка auth.js
-
-Откройте файл `auth.js` и замените:
-
-```javascript
-this.GIST_ID = 'YOUR_GIST_ID'; // Вставьте ID вашего gist
-this.GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN'; // Вставьте ваш Personal Access Token
+```bash
+node -e "console.log(require('crypto').createHash('sha256').update('ваш_новый_ключ').digest('hex'))"
 ```
 
-**⚠️ ВАЖНО:** Не коммитьте auth.js с реальными токенами в публичный репозиторий!
+Замените `ACCESS_KEY_HASH` в файле `auth.js` на полученный хэш.
 
-### Шаг 4: Деплой на GitHub Pages
+## 💾 Хранение прогресса
 
-1. Откройте [Settings репозитория → Pages](https://github.com/afarstic/algos/settings/pages)
-2. Source: **Deploy from a branch**
-3. Branch: **main** / **(root)**
-4. Нажмите **Save**
+Прогресс сохраняется в файле `data/users.json` через Node.js сервер.
 
-Сайт будет доступен по адресу: `https://afarstic.github.io/algos/`
+Структура файла:
+```json
+{
+  "progress": {
+    "01.01.01": true,
+    "01.01.02": false
+  }
+}
+```
+
+## 🛠 Запуск проекта
+
+### 1. Установка зависимостей
+
+```bash
+npm install
+```
+
+### 2. Запуск сервера
+
+```bash
+npm start
+```
+
+Сервер запустится на http://localhost:3000
+
+### 3. Открыть в браузере
+
+Откройте: http://localhost:3000
 
 ## 📚 Структура проекта
 
-Проект организован по тематическим разделам:
+```
+algos/
+├── data/
+│   └── users.json          # Хранение прогресса
+├── server.js               # Node.js сервер с API
+├── auth.js                 # Система авторизации
+├── app.js                  # Основная логика приложения
+├── index.html              # Главная страница
+├── algo-structure.js       # Структура алгоритмов
+└── package.json
+```
+
+## 📡 API Endpoints
+
+- `GET /api/load` - загрузить прогресс из файла
+- `POST /api/save` - сохранить прогресс в файл
+
+## 📚 Разделы алгоритмов
 
 ### 01. Продвинутые структуры данных
 - Дерево отрезков (Segment Tree)
@@ -117,10 +137,10 @@ this.GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN'; // Вставьте ваш Personal Acc
 
 ## 🔒 Безопасность
 
-- Все пароли хешируются с использованием SHA-256 + соль (username)
-- Данные хранятся в приватном GitHub Gist
-- Токены не хранятся на клиенте
+- Все пароли хешируются с использованием SHA-256
+- Данные хранятся в файле `data/users.json` на сервере
 - Сессия использует sessionStorage (очищается при закрытии браузера)
+- Node.js сервер обрабатывает только авторизованные запросы
 
 ## 🛠 Разработка
 
@@ -128,14 +148,6 @@ this.GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN'; // Вставьте ваш Personal Acc
 
 ```bash
 npm run generate
-```
-
-### Локальный запуск
-
-Запустите любой HTTP сервер, например:
-
-```bash
-npx http-server
 ```
 
 ## Использование

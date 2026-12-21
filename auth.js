@@ -5,7 +5,7 @@ class AuthSystem {
         // SHA-256 хэш ключа доступа
         this.ACCESS_KEY_HASH = 'fe74019de3adeef2cb20ee630d359507e5a73c8502cdd0e6825cb76694aa5048';
         this.SESSION_KEY = 'algos_session';
-        this.API_URL = 'https://algos-auth.afarstic.workers.dev';
+        this.API_BASE = '/api';
         console.log('✅ AuthSystem: Готов к работе');
     }
 
@@ -45,11 +45,11 @@ class AuthSystem {
         location.reload();
     }
 
-    // Загрузка прогресса с сервера
+    // Загрузка прогресса из файла
     async loadProgress() {
         try {
-            console.log('📥 Загружаем прогресс с сервера...');
-            const response = await fetch(`${this.API_URL}/load`);
+            console.log('📥 Загружаем прогресс из файла...');
+            const response = await fetch(`${this.API_BASE}/load`);
 
             if (!response.ok) {
                 console.error('❌ Ошибка загрузки:', response.status);
@@ -57,7 +57,7 @@ class AuthSystem {
             }
 
             const data = await response.json();
-            console.log('✅ Прогресс загружен с сервера');
+            console.log('✅ Прогресс загружен из файла');
             return data.progress || {};
         } catch (error) {
             console.error('❌ Ошибка загрузки прогресса:', error);
@@ -65,11 +65,12 @@ class AuthSystem {
         }
     }
 
-    // Сохранение прогресса на сервер
+    // Сохранение прогресса в файл
     async saveProgress(progress) {
         try {
-            console.log('💾 Сохраняем прогресс на сервер...');
-            const response = await fetch(`${this.API_URL}/save`, {
+            console.log('💾 Сохраняем прогресс в файл...');
+
+            const response = await fetch(`${this.API_BASE}/save`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -82,7 +83,7 @@ class AuthSystem {
                 return;
             }
 
-            console.log('✅ Прогресс сохранён на сервер');
+            console.log('✅ Прогресс сохранён в файл');
         } catch (error) {
             console.error('❌ Ошибка сохранения прогресса:', error);
         }
