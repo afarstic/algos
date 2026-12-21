@@ -574,11 +574,13 @@ async function init() {
     const hideCompletedBtn = document.getElementById('hide-completed-btn');
     const exportBtn = document.getElementById('export-btn');
     const importBtn = document.getElementById('import-btn');
+    const tokenBtn = document.getElementById('token-btn');
     if (authSystem.isAuthenticated()) {
         logoutBtn.style.display = 'inline-flex';
         hideCompletedBtn.style.display = 'inline-flex';
         exportBtn.style.display = 'inline-flex';
         importBtn.style.display = 'inline-flex';
+        tokenBtn.style.display = 'inline-flex';
     }
 
     console.log('✅ Приложение загружено!');
@@ -659,6 +661,33 @@ async function handleAccessKey() {
         messageDiv.style.color = '#ef4444';
         document.getElementById('access-key').value = '';
         document.getElementById('access-key').focus();
+    }
+}
+
+// Установка GitHub токена
+function setGitHubToken() {
+    const currentToken = sessionStorage.getItem('github_token');
+    const message = currentToken
+        ? 'GitHub токен установлен. Введите новый токен или оставьте пустым для удаления:'
+        : 'Введите GitHub токен для автосохранения (Personal Access Token с правами на repo):';
+
+    const token = prompt(message, '');
+
+    if (token === null) {
+        // Пользователь нажал "Отмена"
+        return;
+    }
+
+    if (token.trim() === '') {
+        // Удаление токена
+        sessionStorage.removeItem('github_token');
+        alert('GitHub токен удалён. Автосохранение отключено.');
+        console.log('🔑 GitHub токен удалён');
+    } else {
+        // Установка нового токена
+        sessionStorage.setItem('github_token', token.trim());
+        alert('GitHub токен установлен! Прогресс будет автоматически сохраняться на GitHub.');
+        console.log('✅ GitHub токен установлен');
     }
 }
 

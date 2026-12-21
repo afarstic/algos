@@ -87,65 +87,113 @@ class AuthSystem {
     // Сохранение прогресса
     async saveProgress(progress) {
         try {
-            console.log('💾 Сохраняем прогресс в localStorage...');
+            console.log('💾 Сохраняем прогресс...');
+
+            // Сохраняем в localStorage как кэш
             localStorage.setItem('algos_progress', JSON.stringify(progress));
             console.log('✅ Прогресс сохранён в localStorage:', Object.keys(progress).length, 'записей');
 
-            // Показываем уведомление о необходимости синхронизации
-            this.showSyncNotification(progress);
+            // Автоматическое сохранение на GitHub
+            await this.saveToGitHub(progress);
         } catch (error) {
             console.error('❌ Ошибка сохранения прогресса:', error);
         }
     }
 
-    // Показать уведомление о синхронизации
-    showSyncNotification(progress) {
-        // Проверяем, показывали ли уже уведомление в этой сессии
-        if (sessionStorage.getItem('sync_notification_shown')) {
-            return;
+    // Сохранение на GitHub через API
+    async saveToGitHub(progress) {
+        try {
+            // Получаем токен из sessionStorage (будет устанавливаться при логине)
+            const token = sessionStorage.getItem('github_token');
+            if (!token) {
+                console.warn('⚠️ GitHub токен не найден. Сохранение только локально.');
+                return;
+            }
+
+            console.log('🔄 Сохраняем на GitHub...');
+
+            // 1. Получаем текущий SHA файла
+            const getUrl = `https://api.github.com/repos/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/contents/${this.GITHUB_FILE_PATH}`;
+            const getResponse = await fetch(getUrl, {
+                headers: {
+                    'Authorization': `token ${token}`,
+                    'Accept': 'application/vnd.github.v3+json'
+                }
+            });
+
+            let sha = null;
+            if (getResponse.ok) {
+                const data = await getResponse.json();
+                sha = data.sha;
+            }
+
+            // 2. Сохраняем файл на GitHub
+            const content = btoa(unescape(encodeURIComponent(JSON.stringify(progress, null, 2))));
+            const putUrl = `https://api.github.com/repos/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/contents/${this.GITHUB_FILE_PATH}`;
+
+            const putResponse = await fetch(putUrl, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `token ${token}`,
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: 'Автосохранение прогресса',
+                    content: content,
+                    sha: sha,
+                    branch: this.GITHUB_BRANCH
+                })
+            });
+
+            if (putResponse.ok) {
+                console.log('✅ Прогресс сохранён на GitHub');
+                this.showAutoSaveNotification();
+            } else {
+                const error = await putResponse.json();
+                console.warn('⚠️ Не удалось сохранить на GitHub:', error.message);
+            }
+        } catch (error) {
+            console.warn('⚠️ Ошибка автосохранения на GitHub:', error.message);
         }
+    }
 
-        // Показываем уведомление один раз за сессию
-        sessionStorage.setItem('sync_notification_shown', 'true');
-
+    // Уведомление об автосохранении
+    showAutoSaveNotification() {
         const notification = document.createElement('div');
         notification.style.cssText = `
             position: fixed;
             bottom: 20px;
             right: 20px;
             background: var(--bg-secondary);
-            border: 1px solid var(--border);
+            border: 1px solid #4ade80;
             border-radius: 12px;
-            padding: 20px;
-            max-width: 400px;
+            padding: 16px 20px;
             z-index: 10000;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
         `;
 
         notification.innerHTML = `
-            <div style="display: flex; align-items: start; gap: 12px;">
-                <div style="font-size: 24px;">💾</div>
-                <div style="flex: 1;">
-                    <div style="font-weight: 700; margin-bottom: 8px;">Прогресс сохранён локально</div>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">
-                        Данные хранятся в браузере. Для синхронизации между устройствами скопируйте файл из консоли.
-                    </div>
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()"
-                            style="padding: 8px 16px; background: var(--accent); color: var(--bg-primary); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                        Понятно
-                    </button>
-                </div>
-            </div>
+            <div style="font-size: 20px;">✅</div>
+            <div style="font-weight: 600;">Прогресс сохранён на GitHub</div>
         `;
 
         document.body.appendChild(notification);
 
-        // Автоматически скрыть через 10 секунд
+        // Автоматически скрыть через 3 секунды
         setTimeout(() => {
             if (notification.parentElement) {
                 notification.remove();
             }
-        }, 10000);
+        }, 3000);
+    }
+
+    // Показать уведомление о синхронизации
+    showSyncNotification(progress) {
+        // Удалена - теперь автосохранение
     }
 
     // Экспорт прогресса (для ручной синхронизации)
