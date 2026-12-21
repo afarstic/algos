@@ -117,7 +117,7 @@ async function loadAlgoContent(algoId) {
 // Обработка ссылок на другие алгоритмы
 function processAlgoLinks(content) {
     // Паттерн: =/=путь к файлу=/=
-    const linkPattern = /=/=([^=]+)=/=/g;
+    const linkPattern = /=\/=([^=]+)=\/=/g;
 
     return content.replace(linkPattern, (match, filePath) => {
         // Извлекаем путь к файлу
