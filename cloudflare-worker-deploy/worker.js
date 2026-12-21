@@ -64,7 +64,9 @@ export default {
         const content = gist.files['users.json'].content;
         console.log('Загружено из Gist, размер:', content.length);
 
-        return new Response(content, {
+        // Парсим содержимое и возвращаем
+        const data = JSON.parse(content);
+        return new Response(JSON.stringify(data), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
       }

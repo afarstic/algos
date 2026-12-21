@@ -420,10 +420,6 @@ function toggleHideCompleted() {
 // Инициализация
 async function init() {
     console.log('⚡ init: Начало инициализации приложения...');
-    console.log('🔍 init: window =', window);
-    console.log('🔍 init: window.AUTH_CONFIG =', window.AUTH_CONFIG);
-    console.log('🔍 init: authSystem =', authSystem);
-    console.log('🔍 init: typeof authSystem =', typeof authSystem);
 
     // Проверка авторизации
     console.log('🔍 init: Проверка авторизации...');
@@ -446,13 +442,13 @@ async function init() {
     console.log('✅ init: Пользователь авторизован');
 
     try {
-        console.log('📥 init: Загрузка прогресса...');
-        await loadProgress();
-        console.log('✅ init: Прогресс загружен');
-
         console.log('📥 init: Парсинг структуры алгоритмов...');
         await parseProgress();
         console.log('✅ init: Структура распарсена');
+
+        console.log('📥 init: Загрузка прогресса...');
+        await loadProgress();
+        console.log('✅ init: Прогресс загружен');
 
         console.log('🎨 init: Рендеринг интерфейса...');
     } catch (error) {
@@ -490,12 +486,9 @@ async function init() {
     renderMain();
 
     // Показываем информацию о пользователе
-    const userInfo = document.getElementById('user-info');
     const logoutBtn = document.getElementById('logout-btn');
     const hideCompletedBtn = document.getElementById('hide-completed-btn');
-    if (userInfo && authSystem.isAuthenticated()) {
-        userInfo.textContent = `👤 ${authSystem.getCurrentUser()}`;
-        userInfo.style.display = 'inline';
+    if (authSystem.isAuthenticated()) {
         logoutBtn.style.display = 'inline-flex';
         hideCompletedBtn.style.display = 'inline-flex';
     }
