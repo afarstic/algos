@@ -551,6 +551,30 @@
             opacity: 0.7;
         }
 
+        /* Ссылки на другие алгоритмы */
+        .markdown-content .algo-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .markdown-content .algo-link:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+            opacity: 1;
+            transform: translateX(2px);
+        }
+
         .markdown-content img {
             max-width: 100%;
             border-radius: 8px;
@@ -609,6 +633,13 @@
             <button class="btn" onclick="toggleHideCompleted()" id="hide-completed-btn" style="display: none;">
                 <span id="hide-btn-text">👁️ Скрыть пройденные</span>
             </button>
+            <button class="btn" onclick="exportProgress()" id="export-btn" style="display: none;" title="Скачать прогресс для резервной копии">
+                📥 Экспорт
+            </button>
+            <button class="btn" onclick="document.getElementById('import-file').click()" id="import-btn" style="display: none;" title="Загрузить прогресс из файла">
+                📤 Импорт
+            </button>
+            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="handleImport(this.files[0])">
             <button class="btn" onclick="authSystem.logout()" id="logout-btn" style="display: none;">
                 🚪 Выйти
             </button>

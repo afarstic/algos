@@ -49,5 +49,9 @@ server/db/database.db
 # Personal/Local settings
 .claude/settings.local.json
 
-# Auth configuration with tokens
-# config.js - временно разкомментирован для деплоя
+# Local progress data (commented out - we want it in git for GitHub Pages)
+# data/progress.json
+
+# Access key (don't commit to public repos)
+ACCESS_KEY.txt
+NEW_ACCESS_KEY.txt

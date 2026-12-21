@@ -101,13 +101,85 @@ async function loadAlgoContent(algoId) {
             const algo = subsec.algos.find(a => a.id === algoId);
             if (algo) {
                 console.log(`✅ Найден: ${algo.name}`);
-                // Содержимое уже встроено в структуру!
-                return algo.content || '# Нет содержимого\n\nФайл пустой.';
+                let content = algo.content || '# Нет содержимого\n\nФайл пустой.';
+
+                // Обрабатываем внутренние ссылки на алгоритмы
+                content = processAlgoLinks(content);
+
+                return content;
             }
         }
     }
 
     return '# Файл не найден\n\nАлгоритм не найден в структуре.';
+}
+
+// Обработка ссылок на другие алгоритмы
+function processAlgoLinks(content) {
+    // Паттерн: =/=путь к файлу=/=
+    const linkPattern = /=/=([^=]+)=/=/g;
+
+    return content.replace(linkPattern, (match, filePath) => {
+        // Извлекаем путь к файлу
+        const cleanPath = filePath.trim();
+
+        // Находим алгоритм по пути к файлу
+        const algoId = findAlgoByPath(cleanPath);
+
+        if (algoId) {
+            // Получаем название алгоритма
+            const algoName = getAlgoNameById(algoId);
+            // Возвращаем markdown ссылку с специальным классом
+            return `[📌 ${algoName}](javascript:void(0) "Перейти к алгоритму"){.algo-link data-algo-id="${algoId}"}`;
+        } else {
+            // Если не найден - просто текст
+            return `\`${cleanPath}\` (не найден)`;
+        }
+    });
+}
+
+// Поиск ID алгоритма по пути к файлу
+function findAlgoByPath(filePath) {
+    // Нормализуем путь: убираем data/algos/ в начале если есть
+    const normalizedPath = filePath.replace(/^data\/algos\//, '').trim();
+
+    for (const section of structure) {
+        for (const subsec of section.subsections) {
+            for (const algo of subsec.algos) {
+                // Проверяем точное совпадение пути
+                if (algo.path === normalizedPath) {
+                    return algo.id;
+                }
+                // Проверяем частичное совпадение (если путь содержит имя файла)
+                if (algo.path && algo.path.includes(normalizedPath)) {
+                    return algo.id;
+                }
+                // Проверяем по имени файла в конце пути
+                const fileName = normalizedPath.split('/').pop();
+                if (algo.path && algo.path.includes(fileName)) {
+                    return algo.id;
+                }
+                // Проверяем по ID алгоритма
+                if (normalizedPath.includes(algo.id)) {
+                    return algo.id;
+                }
+            }
+        }
+    }
+    return null;
+}
+
+// Получение названия алгоритма по ID
+function getAlgoNameById(algoId) {
+    for (const section of structure) {
+        for (const subsec of section.subsections) {
+            const algo = subsec.algos.find(a => a.id === algoId);
+            if (algo) {
+                return algo.name;
+            }
+        }
+    }
+    return 'Неизвестный алгоритм';
 }
 
 // Рендеринг сайдбара
@@ -382,6 +454,18 @@ function renderAlgoViewer(content = '') {
     document.querySelectorAll('pre code').forEach((block) => {
         hljs.highlightElement(block);
     });
+
+    // Обработка кликов по внутренним ссылкам на алгоритмы
+    document.querySelectorAll('.algo-link').forEach((link) => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const algoId = link.getAttribute('data-algo-id');
+            if (algoId) {
+                console.log(`🔗 Переход к алгоритму: ${algoId}`);
+                showAlgo(algoId);
+            }
+        });
+    });
 }
 
 // Вернуться к списку
@@ -488,9 +572,13 @@ async function init() {
     // Показываем информацию о пользователе
     const logoutBtn = document.getElementById('logout-btn');
     const hideCompletedBtn = document.getElementById('hide-completed-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const importBtn = document.getElementById('import-btn');
     if (authSystem.isAuthenticated()) {
         logoutBtn.style.display = 'inline-flex';
         hideCompletedBtn.style.display = 'inline-flex';
+        exportBtn.style.display = 'inline-flex';
+        importBtn.style.display = 'inline-flex';
     }
 
     console.log('✅ Приложение загружено!');
@@ -578,3 +666,21 @@ async function handleAccessKey() {
 console.log('🚀 app.js: Запуск init()...');
 init();
 console.log('✅ app.js: Скрипт загружен полностью');
+
+// Экспорт прогресса
+function exportProgress() {
+    authSystem.exportProgress();
+}
+
+// Импорт прогресса
+async function handleImport(file) {
+    if (!file) return;
+
+    try {
+        await authSystem.importProgress(file);
+        alert('✅ Прогресс успешно импортирован! Страница будет перезагружена.');
+        location.reload();
+    } catch (error) {
+        alert('❌ Ошибка импорта: ' + error.message);
+    }
+}
