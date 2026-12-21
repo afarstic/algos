@@ -569,17 +569,13 @@ async function init() {
     renderSidebar();
     renderMain();
 
-    // Показываем информацию о пользователе
+    // Показываем кнопки
     const logoutBtn = document.getElementById('logout-btn');
     const hideCompletedBtn = document.getElementById('hide-completed-btn');
-    const exportBtn = document.getElementById('export-btn');
-    const importBtn = document.getElementById('import-btn');
     const tokenBtn = document.getElementById('token-btn');
     if (authSystem.isAuthenticated()) {
         logoutBtn.style.display = 'inline-flex';
         hideCompletedBtn.style.display = 'inline-flex';
-        exportBtn.style.display = 'inline-flex';
-        importBtn.style.display = 'inline-flex';
         tokenBtn.style.display = 'inline-flex';
     }
 
@@ -695,21 +691,3 @@ function setGitHubToken() {
 console.log('🚀 app.js: Запуск init()...');
 init();
 console.log('✅ app.js: Скрипт загружен полностью');
-
-// Экспорт прогресса
-function exportProgress() {
-    authSystem.exportProgress();
-}
-
-// Импорт прогресса
-async function handleImport(file) {
-    if (!file) return;
-
-    try {
-        await authSystem.importProgress(file);
-        alert('✅ Прогресс успешно импортирован! Страница будет перезагружена.');
-        location.reload();
-    } catch (error) {
-        alert('❌ Ошибка импорта: ' + error.message);
-    }
-}

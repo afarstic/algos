@@ -692,16 +692,9 @@
             <button class="btn" onclick="toggleHideCompleted()" id="hide-completed-btn" style="display: none;">
                 <span id="hide-btn-text">👁️ Скрыть пройденные</span>
             </button>
-            <button class="btn" onclick="exportProgress()" id="export-btn" style="display: none;" title="Скачать прогресс для резервной копии">
-                📥 Экспорт
-            </button>
             <button class="btn" onclick="setGitHubToken()" id="token-btn" style="display: none;" title="Настроить автосохранение на GitHub">
                 🔑 GitHub токен
             </button>
-            <button class="btn" onclick="document.getElementById('import-file').click()" id="import-btn" style="display: none;" title="Загрузить прогресс из файла">
-                📤 Импорт
-            </button>
-            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="handleImport(this.files[0])">
             <button class="btn" onclick="authSystem.logout()" id="logout-btn" style="display: none;">
                 🚪 Выйти
             </button>

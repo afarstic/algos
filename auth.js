@@ -195,47 +195,8 @@ class AuthSystem {
     showSyncNotification(progress) {
         // Удалена - теперь автосохранение
     }
-
-    // Экспорт прогресса (для ручной синхронизации)
-    exportProgress() {
-        const progress = localStorage.getItem('algos_progress');
-        if (progress) {
-            const blob = new Blob([progress], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'progress.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            console.log('✅ Прогресс экспортирован в progress.json');
-        }
-    }
-
-    // Импорт прогресса (для ручной синхронизации)
-    importProgress(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const progress = JSON.parse(e.target.result);
-                    localStorage.setItem('algos_progress', JSON.stringify(progress));
-                    console.log('✅ Прогресс импортирован:', Object.keys(progress).length, 'записей');
-                    resolve(progress);
-                } catch (error) {
-                    console.error('❌ Ошибка импорта:', error);
-                    reject(error);
-                }
-            };
-            reader.onerror = reject;
-            reader.readAsText(file);
-        });
-    }
 }
 
 // Создаём глобальный экземпляр
 const authSystem = new AuthSystem();
 console.log('✅ auth.js: Загружен полностью');
-
-// Добавляем функции экспорта/импорта в глобальную область для доступа из консоли
-window.exportProgress = () => authSystem.exportProgress();
-window.importProgressFromFile = (file) => authSystem.importProgress(file);
