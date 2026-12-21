@@ -2,7 +2,10 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Afarstic Algos - Олимпиадное программирование</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -612,6 +615,62 @@
             .algo-grid {
                 grid-template-columns: 1fr;
             }
+
+            .header {
+                padding: 12px 16px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .logo h1 {
+                font-size: 1.3rem !important;
+            }
+
+            .header-controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .btn {
+                padding: 8px 12px !important;
+                font-size: 0.85rem !important;
+                white-space: nowrap;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+
+            .markdown-content pre {
+                font-size: 0.85rem;
+                overflow-x: auto;
+            }
+
+            .markdown-content table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+
+        /* Дополнительная оптимизация для очень маленьких экранов */
+        @media (max-width: 400px) {
+            .header {
+                padding: 10px 12px;
+            }
+
+            .logo h1 {
+                font-size: 1.1rem !important;
+            }
+
+            .btn {
+                padding: 6px 10px !important;
+                font-size: 0.8rem !important;
+            }
         }
     </style>
 </head>
@@ -658,8 +717,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension@5.0.1/dist/index.umd.min.js"></script>
-    <script src="algo-structure.js"></script>
-    <script src="auth.js"></script>
-    <script src="app.js"></script>
+    <script src="algo-structure.js?v=20261221"></script>
+    <script src="auth.js?v=20261221"></script>
+    <script src="app.js?v=20261221"></script>
 </body>
 </html>
