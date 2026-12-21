@@ -22,56 +22,50 @@ node -e "console.log(require('crypto').createHash('sha256').update('ваш_но�
 
 ## 💾 Хранение прогресса
 
-Прогресс сохраняется в файле `data/users.json` через Node.js сервер.
-
-Структура файла:
-```json
-{
-  "progress": {
-    "01.01.01": true,
-    "01.01.02": false
-  }
-}
-```
+Прогресс сохраняется в **localStorage** браузера. Данные хранятся локально на устройстве пользователя.
 
 ## 🛠 Запуск проекта
 
-### 1. Установка зависимостей
+### Локальный запуск
+
+Просто откройте файл `index.html` в браузере:
 
 ```bash
-npm install
+# Windows
+start index.html
+
+# macOS
+open index.html
+
+# Linux
+xdg-open index.html
 ```
 
-### 2. Запуск сервера
+Или используйте любой HTTP сервер:
 
 ```bash
-npm start
+# Python 3
+python -m http.server 8000
+
+# Node.js
+npx http-server
+
+# PHP
+php -S localhost:8000
 ```
 
-Сервер запустится на http://localhost:3000
-
-### 3. Открыть в браузере
-
-Откройте: http://localhost:3000
+Затем откройте: http://localhost:8000
 
 ## 📚 Структура проекта
 
 ```
 algos/
-├── data/
-│   └── users.json          # Хранение прогресса
-├── server.js               # Node.js сервер с API
+├── index.html              # Главная страница
 ├── auth.js                 # Система авторизации
 ├── app.js                  # Основная логика приложения
-├── index.html              # Главная страница
 ├── algo-structure.js       # Структура алгоритмов
-└── package.json
+└── data/                   # Данные алгоритмов
 ```
-
-## 📡 API Endpoints
-
-- `GET /api/load` - загрузить прогресс из файла
-- `POST /api/save` - сохранить прогресс в файл
 
 ## 📚 Разделы алгоритмов
 
@@ -137,10 +131,9 @@ algos/
 
 ## 🔒 Безопасность
 
-- Все пароли хешируются с использованием SHA-256
-- Данные хранятся в файле `data/users.json` на сервере
+- Пароли хешируются с использованием SHA-256
+- Данные хранятся в localStorage браузера
 - Сессия использует sessionStorage (очищается при закрытии браузера)
-- Node.js сервер обрабатывает только авторизованные запросы
 
 ## 🛠 Разработка
 
@@ -149,6 +142,12 @@ algos/
 ```bash
 npm run generate
 ```
+
+## 📦 Деплой на GitHub Pages
+
+Проект автоматически деплоится на GitHub Pages при push в main:
+
+https://afarstic.github.io/algos/
 
 ## Использование
 

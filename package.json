@@ -2,10 +2,8 @@
   "name": "afarstic-algos",
   "version": "1.0.0",
   "description": "Алгоритмы олимпиадного программирования",
-  "main": "server.js",
   "scripts": {
-    "generate": "node generate-embedded.js",
-    "start": "node server.js"
+    "generate": "node generate-embedded.js"
   },
   "keywords": [
     "algorithms",
@@ -15,7 +13,6 @@
   "author": "afarstic",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.18.2",
-    "cors": "^2.8.5"
+    "express": "^4.18.2"
   }
 }

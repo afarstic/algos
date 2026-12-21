@@ -5,7 +5,7 @@ class AuthSystem {
         // SHA-256 хэш ключа доступа
         this.ACCESS_KEY_HASH = 'fe74019de3adeef2cb20ee630d359507e5a73c8502cdd0e6825cb76694aa5048';
         this.SESSION_KEY = 'algos_session';
-        this.API_BASE = '/api';
+        this.PROGRESS_KEY = 'algos_progress';
         console.log('✅ AuthSystem: Готов к работе');
     }
 
@@ -45,45 +45,26 @@ class AuthSystem {
         location.reload();
     }
 
-    // Загрузка прогресса из файла
+    // Загрузка прогресса из localStorage
     async loadProgress() {
         try {
-            console.log('📥 Загружаем прогресс из файла...');
-            const response = await fetch(`${this.API_BASE}/load`);
-
-            if (!response.ok) {
-                console.error('❌ Ошибка загрузки:', response.status);
-                return {};
-            }
-
-            const data = await response.json();
-            console.log('✅ Прогресс загружен из файла');
-            return data.progress || {};
+            console.log('📥 Загружаем прогресс из localStorage...');
+            const data = localStorage.getItem(this.PROGRESS_KEY);
+            const progress = data ? JSON.parse(data) : {};
+            console.log('✅ Прогресс загружен');
+            return progress;
         } catch (error) {
             console.error('❌ Ошибка загрузки прогресса:', error);
             return {};
         }
     }
 
-    // Сохранение прогресса в файл
+    // Сохранение прогресса в localStorage
     async saveProgress(progress) {
         try {
-            console.log('💾 Сохраняем прогресс в файл...');
-
-            const response = await fetch(`${this.API_BASE}/save`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ progress })
-            });
-
-            if (!response.ok) {
-                console.error('❌ Ошибка сохранения:', response.status);
-                return;
-            }
-
-            console.log('✅ Прогресс сохранён в файл');
+            console.log('💾 Сохраняем прогресс в localStorage...');
+            localStorage.setItem(this.PROGRESS_KEY, JSON.stringify(progress));
+            console.log('✅ Прогресс сохранён');
         } catch (error) {
             console.error('❌ Ошибка сохранения прогресса:', error);
         }
